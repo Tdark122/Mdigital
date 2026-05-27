@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-Digital — Premium Digital Products</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#6C63FF;--accent2:#8B83FF;--accent-glow:rgba(108,99,255,0.25);
+  --dark:#080810;--dark2:#0e0e1a;--dark3:#141424;--card:#111120;
+  --border:rgba(108,99,255,0.2);--border2:rgba(255,255,255,0.06);
+  --text:#f2f2f8;--muted:#6b6b8a;--muted2:#9090aa;
+  --success:#00e676;--danger:#ff4d6d;--gold:#f5c542;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;}
+
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(8,8,16,0.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border2);
+  padding:0 1.25rem;height:58px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.logo{font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:-0.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.logo-m{color:var(--accent);}
+.nav-center{display:flex;gap:1.5rem;align-items:center;}
+.nav-center a{color:var(--muted2);text-decoration:none;font-size:0.85rem;font-weight:500;cursor:pointer;transition:color .2s;}
+.nav-center a:hover{color:var(--text);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+
+/* Plain grey admin circle */
+.admin-dot{
+  width:22px;height:22px;border-radius:50%;
+  border:1px solid rgba(160,160,180,0.2);
+  background:rgba(160,160,180,0.07);
+  cursor:pointer;transition:all .3s;flex-shrink:0;opacity:0.35;
+}
+.admin-dot:hover{opacity:0.8;border-color:rgba(160,160,180,0.5);background:rgba(160,160,180,0.15);}
+
+/* ── LOADING SCREEN ── */
+#loading-screen{
+  position:fixed;inset:0;background:var(--dark);z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+}
+.spinner{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#loading-screen p{color:var(--muted);font-size:.85rem;}
+
+/* ── HERO ── */
+.hero{position:relative;overflow:hidden;padding:5rem 1.25rem 4rem;text-align:center;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(108,99,255,0.18) 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 80% 50%,rgba(108,99,255,0.07) 0%,transparent 60%);pointer-events:none;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);color:var(--accent2);font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:1.4rem;background:rgba(108,99,255,0.07);}
+.hero h1{font-size:clamp(2.2rem,7vw,4.4rem);font-weight:700;line-height:1.06;margin-bottom:1rem;letter-spacing:-1px;}
+.hero h1 .hl{background:linear-gradient(90deg,var(--accent),#a78bfa,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{color:var(--muted2);font-size:1rem;max-width:480px;margin:0 auto 2.4rem;line-height:1.75;font-weight:400;}
+.hero-cta-row{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem;}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:12px 28px;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 0 24px rgba(108,99,255,.3);}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);}
+.btn-ghost{background:none;color:var(--muted2);border:1px solid var(--border2);padding:12px 24px;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--border);color:var(--text);}
+.hero-stats{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;}
+.hstat{text-align:center;}
+.hstat strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;}
+.hstat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.hdivider{width:1px;background:var(--border2);align-self:stretch;}
+@media(max-width:480px){.hdivider{display:none;}.hero-stats{gap:1.5rem;}}
+
+/* ── SECTION ── */
+.section{padding:3rem 1.25rem;max-width:1240px;margin:0 auto;}
+.sec-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;}
+.sec-title{font-size:1.5rem;font-weight:700;letter-spacing:-.3px;}
+.sec-title em{color:var(--accent);font-style:normal;}
+.sec-sub{color:var(--muted);font-size:.82rem;margin-top:.2rem;}
+
+/* CATEGORIES */
+.cat-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.6rem;}
+.cat-btn{display:flex;align-items:center;gap:5px;background:var(--dark3);border:1px solid var(--border2);color:var(--muted2);padding:6px 14px;border-radius:8px;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.cat-btn:hover,.cat-btn.active{background:rgba(108,99,255,.15);border-color:var(--accent);color:var(--accent2);}
+
+/* PRODUCT GRID */
+.product-grid{display:grid;grid-template-columns:1fr;gap:1.1rem;}
+@media(min-width:480px){.product-grid{grid-template-columns:repeat(2,1fr);}}
+@media(min-width:860px){.product-grid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:1150px){.product-grid{grid-template-columns:repeat(4,1fr);}}
+
+.product-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;}
+.product-card:hover{transform:translateY(-4px);border-color:var(--border);box-shadow:0 12px 40px rgba(108,99,255,.12);}
+.pcard-img{height:160px;position:relative;overflow:hidden;flex-shrink:0;background:var(--dark3);display:flex;align-items:center;justify-content:center;}
+.pcard-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.pcard-img .no-img{font-size:2.8rem;opacity:.5;}
+.pcard-img-gradient{position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(to top,var(--card),transparent);pointer-events:none;}
+.pcard-badge{position:absolute;top:10px;left:10px;font-size:.62rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:6px;backdrop-filter:blur(8px);}
+.badge-software{background:rgba(108,99,255,.8);color:#fff;}
+.badge-account{background:rgba(0,180,150,.85);color:#fff;}
+.badge-course{background:rgba(245,197,66,.85);color:#111;}
+.badge-template{background:rgba(255,100,150,.85);color:#fff;}
+.badge-tool{background:rgba(50,180,255,.85);color:#111;}
+.badge-other{background:rgba(120,120,140,.85);color:#fff;}
+.sold-overlay{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--danger);letter-spacing:3px;}
+.pcard-body{padding:.9rem 1rem 1.1rem;display:flex;flex-direction:column;flex:1;}
+.pcard-cat{font-size:.68rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.35rem;}
+.pcard-name{font-family:'Space Grotesk',sans-serif;font-size:.98rem;font-weight:600;line-height:1.3;margin-bottom:.4rem;}
+.pcard-desc{font-size:.76rem;color:var(--muted);line-height:1.55;margin-bottom:.8rem;flex:1;}
+.pcard-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.85rem;}
+.ptag{font-size:.62rem;color:var(--muted2);border:1px solid var(--border2);padding:2px 7px;border-radius:5px;}
+.pcard-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.pcard-price{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;}
+.pcard-price span{font-size:.72rem;color:var(--muted);font-weight:400;}
+.btn-buy{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:.78rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.btn-buy:hover{background:var(--accent2);}
+.btn-buy:disabled{background:var(--dark3);color:var(--muted);cursor:not-allowed;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid var(--border);border-radius:18px;padding:1.6rem;width:100%;max-width:400px;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:var(--dark3);color:var(--text);}
+.modal-img{width:100%;height:120px;border-radius:10px;object-fit:cover;margin-bottom:1.1rem;display:none;}
+.modal-icon{font-size:2.5rem;margin-bottom:.8rem;}
+.modal h2{font-size:1.2rem;margin-bottom:.4rem;}
+.modal p{color:var(--muted);font-size:.82rem;margin-bottom:1rem;line-height:1.6;}
+.modal-pname{background:var(--dark3);border:1px solid var(--border2);border-radius:10px;padding:.7rem 1rem;margin-bottom:1.1rem;font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;}
+.btn-wa{width:100%;padding:13px;background:#25D366;border:none;border-radius:10px;color:#fff;font-size:.95rem;font-weight:700;font-family:'Space Grotesk',sans-serif;letter-spacing:.5px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-wa:hover{background:#1fba5a;}
+.modal-note{margin-top:.75rem;font-size:.7rem;color:var(--muted);}
+
+/* ── CONTACT ── */
+.contact-strip{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(108,99,255,.04));border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);padding:3rem 1.25rem;text-align:center;}
+.contact-strip h2{font-size:1.6rem;margin-bottom:.5rem;}
+.contact-strip p{color:var(--muted2);font-size:.9rem;margin-bottom:1.4rem;}
+.btn-wa-lg{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;border:none;border-radius:12px;padding:13px 28px;font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(37,211,102,.3);}
+.btn-wa-lg:hover{background:#1fba5a;transform:translateY(-1px);}
+
+/* ── FOOTER ── */
+footer{padding:2rem 1.25rem;text-align:center;border-top:1px solid var(--border2);}
+.footer-logo{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.5rem;}
+.footer-logo span{color:var(--accent);}
+footer p{color:var(--muted);font-size:.78rem;line-height:1.6;}
+
+/* ══ ADMIN ══ */
+#admin-page{background:var(--dark);}
+.admin-topbar{background:var(--dark2);border-bottom:1px solid var(--border2);padding:0 1.25rem;height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.admin-topbar h1{font-size:1rem;font-weight:700;letter-spacing:-.3px;}
+.admin-topbar h1 span{color:var(--accent);}
+.admin-wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-bottom:1.5rem;}
+@media(min-width:600px){.stats-grid{grid-template-columns:repeat(4,1fr);}}
+.scard{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:1rem;}
+.scard-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;}
+.scard-val{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;}
+.scard-sub{font-size:.68rem;color:var(--muted);margin-top:.15rem;}
+
+.tabs{display:flex;gap:3px;background:var(--dark2);border:1px solid var(--border2);border-radius:10px;padding:4px;margin-bottom:1.5rem;overflow-x:auto;}
+.tbtn{padding:7px 16px;border-radius:7px;background:none;border:none;color:var(--muted2);font-family:'Inter',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.tbtn.active{background:var(--accent);color:#fff;}
+.tcontent{display:none;}
+.tcontent.active{display:block;}
+
+.acard{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;}
+.acard h3{font-size:1rem;font-weight:600;margin-bottom:1rem;}
+
+.fgrid{display:grid;grid-template-columns:1fr;gap:.85rem;}
+@media(min-width:540px){.fgrid{grid-template-columns:1fr 1fr;}}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:500;}
+.fg input,.fg select,.fg textarea{background:var(--dark);border:1px solid var(--border2);border-radius:8px;padding:9px 11px;color:var(--text);font-family:'Inter',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);}
+.fg textarea{resize:vertical;min-height:75px;}
+.fg select option{background:var(--dark2);}
+
+/* Image upload */
+.img-upload-area{border:2px dashed var(--border2);border-radius:10px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;background:var(--dark);min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;}
+.img-upload-area:hover{border-color:var(--accent);background:rgba(108,99,255,.04);}
+.img-upload-area.has-img{padding:0;border-style:solid;border-color:var(--accent);}
+.img-upload-area img{width:100%;height:150px;object-fit:cover;display:block;border-radius:8px;}
+.upload-icon{font-size:1.8rem;opacity:.5;}
+.img-upload-area p{font-size:.78rem;color:var(--muted);}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-clear-btn{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:#fff;font-size:.9rem;border-radius:50%;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;}
+
+/* Tags */
+.tags-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;}
+.atag{background:rgba(108,99,255,.1);border:1px solid var(--border);color:var(--accent2);padding:3px 9px;border-radius:6px;font-size:.73rem;display:flex;align-items:center;gap:5px;}
+.atag button{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:.85rem;padding:0;line-height:1;}
+.tag-add-row{display:flex;gap:6px;}
+.tag-add-row input{flex:1;min-width:0;}
+
+.bsm{background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s;}
+.bsm:hover{background:var(--accent2);}
+.bsm.outline{background:none;border:1px solid var(--border2);color:var(--muted2);}
+.bsm.outline:hover{border-color:var(--accent);color:var(--accent2);}
+.bsm.danger{background:var(--danger);}
+.bsm.success{background:var(--success);color:#000;}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap;}
+
+/* Uploading state */
+.upload-progress{display:none;margin-top:.5rem;font-size:.75rem;color:var(--accent2);}
+.upload-progress.show{display:block;}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;}
+.ptbl{width:100%;border-collapse:collapse;font-size:.8rem;min-width:520px;}
+.ptbl th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border2);color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.ptbl td{padding:9px 10px;border-bottom:1px solid rgba(108,99,255,.07);vertical-align:middle;}
+.ptbl tr:hover td{background:rgba(108,99,255,.04);}
+.act-row{display:flex;gap:4px;flex-wrap:wrap;}
+.sdot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;}
+.sdot.available{background:var(--success);}
+.sdot.sold{background:var(--danger);}
+.tbl-thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid var(--border2);}
+.tbl-thumb-ph{width:36px;height:36px;border-radius:6px;background:var(--dark3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+
+/* Mobile admin cards */
+.mcards{display:flex;flex-direction:column;gap:.75rem;}
+.mcard{background:var(--dark3);border:1px solid var(--border2);border-radius:11px;padding:.95rem;display:flex;gap:.8rem;align-items:flex-start;}
+.mcard-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid var(--border2);}
+.mcard-thumb-ph{width:48px;height:48px;border-radius:8px;background:var(--dark);flex-shrink:0;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.mcard-info{flex:1;min-width:0;}
+.mcard-name{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mcard-meta{font-size:.72rem;color:var(--muted);margin:.25rem 0 .55rem;}
+.mcard-actions{display:flex;gap:5px;flex-wrap:wrap;}
+
+.desktop-only{display:none;}
+.mobile-only{display:block;}
+@media(min-width:640px){.desktop-only{display:block;}.mobile-only{display:none;}}
+
+/* WA settings */
+.wa-box{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;margin-bottom:1.2rem;}
+.wa-box h3{font-size:1rem;font-weight:600;margin-bottom:.75rem;}
+.wa-preview{background:var(--dark);border:1px solid rgba(37,211,102,.2);border-radius:8px;padding:.75rem;margin-top:.8rem;font-size:.72rem;color:var(--muted);word-break:break-all;line-height:1.5;}
+
+/* Toasts */
+.toasts{position:fixed;bottom:1rem;left:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none;}
+@media(min-width:480px){.toasts{left:auto;width:270px;}}
+.toast{background:var(--dark2);border:1px solid var(--border2);border-radius:10px;padding:10px 15px;font-size:.8rem;color:var(--text);animation:toastIn .3s ease;width:100%;pointer-events:all;}
+.toast.success{border-color:var(--success);}
+.toast.danger{border-color:var(--danger);}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0;}to{transform:none;opacity:1;}}
+
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);grid-column:1/-1;}
+.empty-state .ei{font-size:2.5rem;margin-bottom:.8rem;opacity:.4;}
+.empty-state p{font-size:.88rem;}
+</style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <p>Loading M-Digital...</p>
+</div>
+
+<!-- ═══════════ STORE PAGE ═══════════ -->
+<div id="store-page" class="page">
+  <nav>
+    <div class="logo" onclick="showPage('store')">
+      <span class="logo-m">M</span><span>-Digital</span>
+    </div>
+    <div class="nav-center">
+      <a onclick="showPage('store')">Store</a>
+      <a onclick="document.getElementById('contact-s').scrollIntoView({behavior:'smooth'})">Contact</a>
+    </div>
+    <div class="nav-right">
+      <div class="admin-dot" onclick="showPage('admin')" title="Admin"></div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-eyebrow">⚡ Premium Digital Products</div>
+    <h1>Your One Stop<br><span class="hl">Digital Shop</span></h1>
+    <p class="hero-sub">Software, accounts, courses, templates and more. Delivered straight to you via WhatsApp.</p>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="document.getElementById('store-section').scrollIntoView({behavior:'smooth'})">Browse Products</button>
+      <button class="btn-ghost" onclick="document.getElementById('contact-s').scrollIntoView({behavior:'smooth'})">Contact Us</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><strong id="stat-avail">0</strong><span>In Stock</span></div>
+      <div class="hdivider"></div>
+      <div class="hstat"><strong>100%</strong><span>Verified</span></div>
+      <div class="hdivider"></div>
+      <div class="hstat"><strong>Fast</strong><span>Delivery</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="store-section">
+    <div class="sec-header">
+      <div>
+        <h2 class="sec-title">All <em>Products</em></h2>
+        <p class="sec-sub">Tap any product and get it sent to you on WhatsApp instantly.</p>
+      </div>
+    </div>
+    <div class="cat-row">
+      <button class="cat-btn active" onclick="filterProds('all',this)">All</button>
+      <button class="cat-btn" onclick="filterProds('software',this)">💻 Software</button>
+      <button class="cat-btn" onclick="filterProds('account',this)">👤 Accounts</button>
+      <button class="cat-btn" onclick="filterProds('course',this)">🎓 Courses</button>
+      <button class="cat-btn" onclick="filterProds('template',this)">📄 Templates</button>
+      <button class="cat-btn" onclick="filterProds('tool',this)">🔧 Tools</button>
+      <button class="cat-btn" onclick="filterProds('other',this)">📦 Other</button>
+    </div>
+    <div class="product-grid" id="product-grid">
+      <div class="empty-state"><div class="ei">⏳</div><p>Loading products...</p></div>
+    </div>
+  </div>
+
+  <div id="contact-s" class="contact-strip">
+    <h2>Got a Question?</h2>
+    <p>Reach us directly on WhatsApp for any enquiries or custom orders.</p>
+    <button class="btn-wa-lg" onclick="openWA('Hi! I have a question about M-Digital.')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.136 1.535 5.873L.057 23.785a.5.5 0 0 0 .613.637l6.053-1.588A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.944 9.944 0 0 1-5.127-1.417l-.367-.218-3.804.998 1.016-3.7-.24-.381A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Chat on WhatsApp
+    </button>
+  </div>
+
+  <footer>
+    <div class="footer-logo"><span>M</span>-Digital</div>
+    <p>© 2024 M-Digital — Premium Digital Products Store<br>All transactions handled via WhatsApp. Verify before payment.</p>
+  </footer>
+</div>
+
+<!-- ═══════════ ADMIN PAGE ═══════════ -->
+<div id="admin-page" class="page">
+  <div class="admin-topbar">
+    <h1><span>M</span>-Digital Admin</h1>
+    <button class="bsm outline" onclick="showPage('store')">← Back to Store</button>
+  </div>
+  <div class="admin-wrap">
+    <div class="stats-grid">
+      <div class="scard"><div class="scard-lbl">Total</div><div class="scard-val" id="a-total">—</div><div class="scard-sub">Products</div></div>
+      <div class="scard"><div class="scard-lbl">Available</div><div class="scard-val" id="a-avail" style="color:var(--success);">—</div><div class="scard-sub">In stock</div></div>
+      <div class="scard"><div class="scard-lbl">Sold</div><div class="scard-val" id="a-sold" style="color:var(--danger);">—</div><div class="scard-sub">Completed</div></div>
+      <div class="scard"><div class="scard-lbl">WhatsApp</div><div class="scard-val" id="a-wa" style="font-size:.82rem;color:var(--success);padding-top:4px;word-break:break-all;">—</div><div class="scard-sub">Active</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tbtn active" onclick="switchTab('products',this)">Products</button>
+      <button class="tbtn" onclick="switchTab('add',this)">Add Product</button>
+      <button class="tbtn" onclick="switchTab('settings',this)">Settings</button>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div class="tcontent active" id="tab-products">
+      <div class="acard">
+        <h3>All Products</h3>
+        <div class="tbl-wrap desktop-only">
+          <table class="ptbl">
+            <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="a-tbody"></tbody>
+          </table>
+        </div>
+        <div class="mcards mobile-only" id="a-mcards"></div>
+      </div>
+    </div>
+
+    <!-- ADD TAB -->
+    <div class="tcontent" id="tab-add">
+      <div class="acard">
+        <h3 id="form-title">Add New Product</h3>
+        <input type="hidden" id="edit-id">
+        <div class="fgrid">
+          <div class="fg full">
+            <label>Product Image</label>
+            <div class="img-upload-area" id="upload-area" onclick="document.getElementById('img-file').click()">
+              <div class="upload-icon">🖼️</div>
+              <p>Click to upload image (JPG, PNG, WEBP)</p>
+              <p style="font-size:.68rem;color:var(--muted);margin-top:2px;">Uploaded securely to Firebase Storage</p>
+              <input type="file" id="img-file" accept="image/*" onchange="handleImg(event)" onclick="event.stopPropagation()">
+            </div>
+            <div class="upload-progress" id="upload-progress">⏳ Uploading image...</div>
+            <input type="hidden" id="f-img">
+          </div>
+          <div class="fg"><label>Product Name</label><input type="text" id="f-name" placeholder="e.g. Adobe CC 2024"></div>
+          <div class="fg"><label>Category</label>
+            <select id="f-cat">
+              <option value="software">💻 Software</option>
+              <option value="account">👤 Account</option>
+              <option value="course">🎓 Course</option>
+              <option value="template">📄 Template</option>
+              <option value="tool">🔧 Tool</option>
+              <option value="other">📦 Other</option>
+            </select>
+          </div>
+          <div class="fg"><label>Price (₦)</label><input type="number" id="f-price" placeholder="e.g. 5000"></div>
+          <div class="fg"><label>Status</label>
+            <select id="f-status"><option value="available">Available</option><option value="sold">Sold Out</option></select>
+          </div>
+          <div class="fg full"><label>Description</label><textarea id="f-desc" placeholder="Describe your product clearly..."></textarea></div>
+          <div class="fg full">
+            <label>Tags</label>
+            <div class="tags-row" id="tags-display"></div>
+            <div class="tag-add-row">
+              <input type="text" id="f-tag" placeholder="e.g. Windows, Lifetime">
+              <button class="bsm" onclick="addTag()">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="bsm outline" onclick="resetForm()">Cancel</button>
+          <button class="bsm" id="save-btn" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="tcontent" id="tab-settings">
+      <div class="wa-box">
+        <h3>📱 WhatsApp Number</h3>
+        <p style="color:var(--muted);font-size:.8rem;margin-bottom:.9rem;">Customers are sent here when they tap Purchase.</p>
+        <div class="fg" style="margin-bottom:.85rem;"><label>Number (country code, no + or spaces)</label><input type="tel" id="wa-num" placeholder="e.g. 2348012345678"></div>
+        <div class="fg"><label>Message Template</label><textarea id="wa-msg" rows="3" placeholder="Hi! I want to buy {product}. Price ₦{price}. Please confirm."></textarea></div>
+        <button class="bsm" style="margin-top:.9rem;" onclick="saveSettings()">Save Settings</button>
+        <div class="wa-preview" id="wa-preview">Preview appears here...</div>
+      </div>
+      <div class="acard" style="border-color:rgba(255,77,109,.25);">
+        <h3 style="color:var(--danger);">⚠ Danger Zone</h3>
+        <p style="color:var(--muted);font-size:.8rem;margin-bottom:.9rem;">Permanently delete all products. Cannot be undone.</p>
+        <button class="bsm danger" onclick="clearAll()">Delete All Products</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="wa-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img class="modal-img" id="modal-img" src="" alt="">
+    <div class="modal-icon" id="modal-icon">🛒</div>
+    <h2>Complete Your Order</h2>
+    <p>You'll be redirected to WhatsApp to purchase this product from the shop owner.</p>
+    <div class="modal-pname" id="modal-pname">—</div>
+    <button class="btn-wa" id="modal-wa-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.136 1.535 5.873L.057 23.785a.5.5 0 0 0 .613.637l6.053-1.588A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.944 9.944 0 0 1-5.127-1.417l-.367-.218-3.804.998 1.016-3.7-.24-.381A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Open WhatsApp
+    </button>
+    <div class="modal-note">Make sure WhatsApp is installed on your device.</div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- ═══════════ FIREBASE + APP LOGIC ═══════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDocs, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+// ── Firebase config ──
+const firebaseConfig = {
+  apiKey: "AIzaSyD6g2vPXsqKM81t2Cm3oU1-muxQC7sH4Qk",
+  authDomain: "digit-a9a51.firebaseapp.com",
+  projectId: "digit-a9a51",
+  storageBucket: "digit-a9a51.firebasestorage.app",
+  messagingSenderId: "661307043849",
+  appId: "1:661307043849:web:d0365f583b8fb0d36fc8d8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// ── State ──
+let products = [];
+let waNum = '';
+let waMsg = 'Hi! I want to buy {product}. Price ₦{price}. Please confirm availability.';
+let tmpTags = [];
+let editId = null;
+let pendingImageFile = null;
+const catEmoji = {software:'💻',account:'👤',course:'🎓',template:'📄',tool:'🔧',other:'📦'};
+
+// ── Init: load settings + listen to products ──
+async function init() {
+  try {
+    // Load settings
+    const settingsDoc = await getDoc(doc(db, 'settings', 'main'));
+    if (settingsDoc.exists()) {
+      const d = settingsDoc.data();
+      waNum = d.waNum || '';
+      waMsg = d.waMsg || waMsg;
+    }
+
+    // Real-time listener for products
+    onSnapshot(collection(db, 'products'), snapshot => {
+      products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Sort by createdAt descending
+      products.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderStore();
+      if (document.getElementById('admin-page').classList.contains('active')) renderAdminProducts();
+    });
+
+    // Hide loading screen, show store
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('store-page').classList.add('active');
+  } catch (err) {
+    console.error(err);
+    document.getElementById('loading-screen').innerHTML = `
+      <p style="color:var(--danger);text-align:center;padding:1rem;">
+        ⚠️ Could not connect to database.<br>
+        <span style="font-size:.8rem;color:var(--muted);">Check your Firebase rules — set Firestore & Storage to test mode.</span>
+      </p>`;
+  }
+}
+
+// ── Page routing ──
+window.showPage = function(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById(p + '-page').classList.add('active');
+  if (p === 'store') renderStore();
+  if (p === 'admin') { renderAdminProducts(); renderAdminStats(); loadSettingsUI(); }
+  window.scrollTo(0, 0);
+}
+
+// ── Store ──
+function renderStore() {
+  document.getElementById('stat-avail').textContent = products.filter(p => p.status === 'available').length;
+  renderGrid(products);
+}
+
+function renderGrid(list) {
+  const g = document.getElementById('product-grid');
+  if (!list.length) {
+    g.innerHTML = `<div class="empty-state"><div class="ei">📦</div><p>No products here yet.</p></div>`;
+    return;
+  }
+  g.innerHTML = list.map(p => `
+    <div class="product-card">
+      <div class="pcard-img">
+        ${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy">` : `<div class="no-img">${catEmoji[p.cat]||'📦'}</div>`}
+        <div class="pcard-img-gradient"></div>
+        <span class="pcard-badge badge-${p.cat||'other'}">${(p.cat||'other').charAt(0).toUpperCase()+(p.cat||'other').slice(1)}</span>
+        ${p.status==='sold'?'<div class="sold-overlay">SOLD OUT</div>':''}
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">${catEmoji[p.cat]||'📦'} ${p.cat||'Other'}</div>
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-desc">${p.desc||''}</div>
+        <div class="pcard-tags">${(p.tags||[]).map(t=>`<span class="ptag">${t}</span>`).join('')}</div>
+        <div class="pcard-footer">
+          <div class="pcard-price">₦${Number(p.price).toLocaleString()} <span>NGN</span></div>
+          <button class="btn-buy" ${p.status==='sold'?'disabled':''} data-id="${p.id}">
+            ${p.status==='sold'?'Sold Out':'Buy Now'}
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  // Attach buy click listeners
+  g.querySelectorAll('.btn-buy:not(:disabled)').forEach(btn => {
+    btn.addEventListener('click', () => buyClick(btn.dataset.id));
+  });
+}
+
+window.filterProds = function(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid(cat === 'all' ? products : products.filter(p => p.cat === cat));
+}
+
+// ── Modal ──
+function buyClick(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  const mi = document.getElementById('modal-img');
+  const micon = document.getElementById('modal-icon');
+  if (p.img) { mi.src = p.img; mi.style.display = 'block'; micon.style.display = 'none'; }
+  else { mi.style.display = 'none'; micon.style.display = 'block'; }
+  document.getElementById('modal-pname').textContent = `${p.name} — ₦${Number(p.price).toLocaleString()}`;
+  const msg = waMsg.replace('{product}', p.name).replace('{price}', Number(p.price).toLocaleString());
+  document.getElementById('modal-wa-btn').onclick = () => openWA(msg);
+  document.getElementById('wa-modal').classList.add('open');
+}
+window.closeModal = () => document.getElementById('wa-modal').classList.remove('open');
+document.getElementById('wa-modal').addEventListener('click', e => { if (e.target === e.currentTarget) window.closeModal(); });
+
+window.openWA = function(msg) {
+  if (!waNum) { toast('WhatsApp number not set.', 'danger'); return; }
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+  window.closeModal();
+}
+
+// ── Admin ──
+function renderAdminStats() {
+  const av = products.filter(p => p.status === 'available').length;
+  document.getElementById('a-total').textContent = products.length;
+  document.getElementById('a-avail').textContent = av;
+  document.getElementById('a-sold').textContent = products.length - av;
+  document.getElementById('a-wa').textContent = waNum || 'Not set';
+}
+
+function renderAdminProducts() {
+  renderAdminStats();
+  // Desktop table
+  document.getElementById('a-tbody').innerHTML = products.map(p => `
+    <tr>
+      <td>${p.img ? `<img src="${p.img}" class="tbl-thumb" alt="">` : `<div class="tbl-thumb-ph">${catEmoji[p.cat]||'📦'}</div>`}</td>
+      <td><strong>${p.name}</strong></td>
+      <td style="text-transform:capitalize">${catEmoji[p.cat]||''} ${p.cat||'Other'}</td>
+      <td>₦${Number(p.price).toLocaleString()}</td>
+      <td><span class="sdot ${p.status}"></span>${p.status==='available'?'Available':'Sold'}</td>
+      <td><div class="act-row">
+        <button class="bsm outline" onclick="editProd('${p.id}')">Edit</button>
+        <button class="bsm ${p.status==='available'?'':'success'}" onclick="toggleSt('${p.id}')">${p.status==='available'?'Sold':'Restore'}</button>
+        <button class="bsm danger" onclick="delProd('${p.id}')">Del</button>
+      </div></td>
+    </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">No products yet.</td></tr>`;
+
+  // Mobile cards
+  document.getElementById('a-mcards').innerHTML = products.length ? products.map(p => `
+    <div class="mcard">
+      ${p.img ? `<img src="${p.img}" class="mcard-thumb" alt="">` : `<div class="mcard-thumb-ph">${catEmoji[p.cat]||'📦'}</div>`}
+      <div class="mcard-info">
+        <div class="mcard-name">${p.name}</div>
+        <div class="mcard-meta">₦${Number(p.price).toLocaleString()} · <span class="sdot ${p.status}"></span>${p.status==='available'?'Available':'Sold'}</div>
+        <div class="mcard-actions">
+          <button class="bsm outline" onclick="editProd('${p.id}')">Edit</button>
+          <button class="bsm ${p.status==='available'?'':'success'}" onclick="toggleSt('${p.id}')">${p.status==='available'?'Sold':'Restore'}</button>
+          <button class="bsm danger" onclick="delProd('${p.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`).join('')
+    : `<div class="empty-state"><div class="ei">📦</div><p>No products yet. Add one!</p></div>`;
+}
+
+// ── Image upload to Firebase Storage ──
+window.handleImg = async function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('Max image size is 5MB.', 'danger'); return; }
+  pendingImageFile = file;
+  // Show local preview immediately
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const area = document.getElementById('upload-area');
+    area.classList.add('has-img');
+    area.innerHTML = `
+      <img src="${ev.target.result}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;">
+      <button class="img-clear-btn" onclick="clearImg(event)">✕</button>
+      <input type="file" id="img-file" accept="image/*" onchange="handleImg(event)" onclick="event.stopPropagation()" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadImageToStorage(file) {
+  const prog = document.getElementById('upload-progress');
+  prog.classList.add('show');
+  try {
+    const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+    await uploadBytes(storageRef, file);
+    const url = await getDownloadURL(storageRef);
+    prog.classList.remove('show');
+    return url;
+  } catch (err) {
+    prog.classList.remove('show');
+    throw err;
+  }
+}
+
+window.clearImg = function(e) {
+  e.stopPropagation();
+  pendingImageFile = null;
+  document.getElementById('f-img').value = '';
+  const area = document.getElementById('upload-area');
+  area.classList.remove('has-img');
+  area.innerHTML = `
+    <div class="upload-icon">🖼️</div>
+    <p>Click to upload image (JPG, PNG, WEBP)</p>
+    <p style="font-size:.68rem;color:var(--muted);margin-top:2px;">Uploaded securely to Firebase Storage</p>
+    <input type="file" id="img-file" accept="image/*" onchange="handleImg(event)" onclick="event.stopPropagation()">`;
+}
+
+// ── Save product ──
+window.saveProduct = async function() {
+  const name = document.getElementById('f-name').value.trim();
+  const price = document.getElementById('f-price').value;
+  if (!name || !price) { toast('Name and price are required.', 'danger'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+
+  try {
+    let imgUrl = document.getElementById('f-img').value || '';
+
+    // Upload new image if selected
+    if (pendingImageFile) {
+      imgUrl = await uploadImageToStorage(pendingImageFile);
+    }
+
+    const data = {
+      name, price: Number(price),
+      cat: document.getElementById('f-cat').value,
+      status: document.getElementById('f-status').value,
+      desc: document.getElementById('f-desc').value.trim(),
+      tags: [...tmpTags],
+      img: imgUrl,
+      updatedAt: Date.now()
+    };
+
+    if (editId) {
+      await updateDoc(doc(db, 'products', editId), data);
+      toast('Product updated! 🎉', 'success');
+    } else {
+      data.createdAt = Date.now();
+      await addDoc(collection(db, 'products'), data);
+      toast('Product added! 🎉', 'success');
+    }
+
+    resetForm();
+    switchTab('products', document.querySelectorAll('.tbtn')[0]);
+  } catch (err) {
+    console.error(err);
+    toast('Error saving product. Check Firebase rules.', 'danger');
+  } finally {
+    btn.textContent = 'Save Product'; btn.disabled = false;
+  }
+}
+
+// ── Edit / toggle / delete ──
+window.editProd = function(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  editId = id; tmpTags = [...(p.tags || [])]; pendingImageFile = null;
+  document.getElementById('f-name').value = p.name;
+  document.getElementById('f-cat').value = p.cat || 'other';
+  document.getElementById('f-price').value = p.price;
+  document.getElementById('f-status').value = p.status;
+  document.getElementById('f-desc').value = p.desc || '';
+  document.getElementById('f-img').value = p.img || '';
+  document.getElementById('form-title').textContent = 'Edit Product';
+  renderTags();
+  const area = document.getElementById('upload-area');
+  if (p.img) {
+    area.classList.add('has-img');
+    area.innerHTML = `
+      <img src="${p.img}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;">
+      <button class="img-clear-btn" onclick="clearImg(event)">✕</button>
+      <input type="file" id="img-file" accept="image/*" onchange="handleImg(event)" onclick="event.stopPropagation()" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;">`;
+  } else {
+    window.clearImg({stopPropagation:()=>{}});
+  }
+  switchTab('add', document.querySelectorAll('.tbtn')[1]);
+}
+
+window.toggleSt = async function(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  const newStatus = p.status === 'available' ? 'sold' : 'available';
+  try {
+    await updateDoc(doc(db, 'products', id), { status: newStatus });
+    toast(`Marked as ${newStatus}`, 'success');
+  } catch { toast('Error updating status.', 'danger'); }
+}
+
+window.delProd = async function(id) {
+  if (!confirm('Delete this product?')) return;
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    toast('Deleted.', 'danger');
+  } catch { toast('Error deleting.', 'danger'); }
+}
+
+// ── Form helpers ──
+window.resetForm = function() {
+  editId = null; tmpTags = []; pendingImageFile = null;
+  ['f-name','f-price','f-desc','f-tag'].forEach(i => { const el = document.getElementById(i); if(el) el.value=''; });
+  document.getElementById('f-cat').value = 'software';
+  document.getElementById('f-status').value = 'available';
+  document.getElementById('f-img').value = '';
+  document.getElementById('form-title').textContent = 'Add New Product';
+  renderTags();
+  window.clearImg({stopPropagation:()=>{}});
+}
+
+function renderTags() {
+  document.getElementById('tags-display').innerHTML = tmpTags.map((t, i) =>
+    `<span class="atag">${t}<button onclick="rmTag(${i})">×</button></span>`).join('');
+}
+window.addTag = function() {
+  const v = document.getElementById('f-tag').value.trim();
+  if (v) { tmpTags.push(v); document.getElementById('f-tag').value = ''; renderTags(); }
+}
+window.rmTag = function(i) { tmpTags.splice(i, 1); renderTags(); }
+
+// ── Settings ──
+function loadSettingsUI() {
+  document.getElementById('wa-num').value = waNum;
+  document.getElementById('wa-msg').value = waMsg;
+  updatePreview();
+  renderAdminStats();
+}
+
+window.saveSettings = async function() {
+  const num = document.getElementById('wa-num').value.trim().replace(/\D/g,'');
+  const msg = document.getElementById('wa-msg').value.trim();
+  try {
+    await setDoc(doc(db, 'settings', 'main'), { waNum: num, waMsg: msg });
+    waNum = num; waMsg = msg;
+    renderAdminStats();
+    toast('Settings saved! ✅', 'success');
+  } catch { toast('Error saving settings. Check Firebase rules.', 'danger'); }
+}
+
+function updatePreview() {
+  const n = document.getElementById('wa-num').value.replace(/\D/g,'') || 'XXXXXX';
+  const m = (document.getElementById('wa-msg').value||'').replace('{product}','Adobe CC 2024').replace('{price}','8,500');
+  document.getElementById('wa-preview').textContent = `wa.me/${n}?text=${encodeURIComponent(m)}`;
+}
+document.getElementById('wa-num').addEventListener('input', updatePreview);
+document.getElementById('wa-msg').addEventListener('input', updatePreview);
+
+window.clearAll = async function() {
+  if (!confirm('Delete ALL products? Cannot be undone.')) return;
+  try {
+    const snap = await getDocs(collection(db, 'products'));
+    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+    toast('All products deleted.', 'danger');
+  } catch { toast('Error deleting products.', 'danger'); }
+}
+
+// ── Tab switching ──
+window.switchTab = function(name, btn) {
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tcontent').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Toast ──
+function toast(msg, type = '') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+
+// ── Start ──
+init();
+</script>
+</body>
+</html>
